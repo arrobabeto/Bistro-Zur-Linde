@@ -59,6 +59,14 @@ export const OPENING_HOURS = [
 /** Shown next to Sunday hours in the footer; mailto uses CONTACT_EMAIL. */
 export const OPENING_HOURS_EVENTS_NOTE = "Events auf Anfrage"
 
+export const HOLIDAY_HOURS_HEADING = "Festtage & Betriebsferien"
+
+export const HOLIDAY_HOURS = [
+  "24.–26. Dezember 2026: Geschlossen",
+  "31. Dezember 2026 (Silvester): Geöffnet",
+  "1.–10. Januar 2027: Geschlossen",
+]
+
 export const KITCHEN_HOURS = [
   "Mo–Fr: 11:30–13:30 & 18:00–22:00",
   "Sa: 18:00–22:00",

@@ -12,6 +12,8 @@ import {
   FOOTER_MENU,
   OPENING_HOURS,
   OPENING_HOURS_EVENTS_NOTE,
+  HOLIDAY_HOURS_HEADING,
+  HOLIDAY_HOURS,
   KITCHEN_HOURS,
   SOCIAL_LINKS,
 } from "~/config/navigation"
@@ -96,6 +98,14 @@ const year = new Date().getFullYear()
                   {OPENING_HOURS_EVENTS_NOTE}
                 </a>
               </span>
+            </p>
+          </div>
+          <div class="flex flex-col items-center gap-4 lg:items-start">
+            <h2 class="font-display text-2xl leading-7 font-semibold">
+              {HOLIDAY_HOURS_HEADING}
+            </h2>
+            <p class="text-[17px] leading-7 font-light">
+              {HOLIDAY_HOURS.map((line) => <span class="block">{line}</span>)}
             </p>
           </div>
           <div class="flex flex-col items-center gap-4 lg:items-start">
