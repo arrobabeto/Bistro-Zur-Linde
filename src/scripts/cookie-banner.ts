@@ -63,6 +63,35 @@ export function markDismissedToday(): void {
   writeDayCookie(day)
 }
 
+/** sessionStorage key — «Ablehnen» keeps non-essential cookies off until the tab closes. */
+export const COOKIE_CONSENT_SESSION_KEY = "bistro-cookie-consent-session"
+
+export function wasRejectedThisSession(): boolean {
+  try {
+    return sessionStorage.getItem(COOKIE_CONSENT_SESSION_KEY) === "denied"
+  } catch {
+    return false
+  }
+}
+
+type ConsentGtag = (...args: unknown[]) => void
+
+export function markRejectedThisSession(): void {
+  try {
+    sessionStorage.setItem(COOKIE_CONSENT_SESSION_KEY, "denied")
+  } catch {
+    // private / blocked — consent stays denied by default
+  }
+  // GTM may already be running on this page: confirm every storage as denied.
+  const gtag = (window as unknown as { gtag?: ConsentGtag }).gtag
+  gtag?.("consent", "update", {
+    ad_storage: "denied",
+    analytics_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+  })
+}
+
 export function clearDismissedFlagForTests(): void {
   try {
     localStorage.removeItem(COOKIE_BANNER_STORAGE_KEY)
@@ -80,10 +109,11 @@ export function initCookieBanner(root: ParentNode = document): void {
   const banner = root.querySelector<HTMLElement>("[data-cookie-banner]")
   if (!banner) return
 
-  // Already handled by the inline bootstrap, or dismissed earlier today.
+  // Already handled by the inline bootstrap, or answered earlier.
   if (
     document.documentElement.hasAttribute("data-cookie-banner-dismissed") ||
-    wasDismissedToday()
+    wasDismissedToday() ||
+    wasRejectedThisSession()
   ) {
     banner.remove()
     return
@@ -95,15 +125,15 @@ export function initCookieBanner(root: ParentNode = document): void {
   let dismissed = false
 
   const show = (): void => {
-    if (dismissed || wasDismissedToday()) return
+    if (dismissed || wasDismissedToday() || wasRejectedThisSession()) return
     banner.hidden = false
     banner.setAttribute("aria-hidden", "false")
   }
 
-  const dismiss = (): void => {
+  const close = (remember: () => void): void => {
     if (dismissed) return
     dismissed = true
-    markDismissedToday()
+    remember()
     document.documentElement.setAttribute("data-cookie-banner-dismissed", "1")
     clearTimeout(timer)
     banner.hidden = true
@@ -113,10 +143,17 @@ export function initCookieBanner(root: ParentNode = document): void {
 
   const timer = setTimeout(show, SHOW_DELAY_MS)
 
-  const dismissBtn = banner.querySelector("[data-cookie-banner-dismiss]")
-  dismissBtn?.addEventListener("click", dismiss)
+  const accept = (): void => close(markDismissedToday)
+  const reject = (): void => close(markRejectedThisSession)
+
+  banner
+    .querySelector("[data-cookie-banner-dismiss]")
+    ?.addEventListener("click", accept)
+  banner
+    .querySelector("[data-cookie-banner-reject]")
+    ?.addEventListener("click", reject)
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !banner.hidden) dismiss()
+    if (event.key === "Escape" && !banner.hidden) accept()
   })
 }

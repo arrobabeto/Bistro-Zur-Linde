@@ -84,7 +84,11 @@
   /* Palette: coffee, taupe, cream, copper accents */
   --color-brand-50: #fbf8f4;
   --color-brand-500: #74685b;
+  --color-brand-700: #766964;
   --color-brand-900: #321d1d;
+  --color-line: #becfcf;
+  --color-scrim-desktop: #3a3a3acc;
+  --color-scrim-mobile: #544941cc;
   --color-accent-300: #d3a574;
   --color-accent-500: #a46c32;
 
