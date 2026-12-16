@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { skipHolidayDialog } from "./skip-holiday-dialog"
 
 const STORAGE_KEY = "bistro-cookie-banner-dismissed-on"
 const COOKIE_NAME = "bistro_cookie_banner_day"
@@ -17,6 +18,10 @@ async function clearDismissFlag(page: Page): Promise<void> {
 }
 
 test.describe("cookie banner", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipHolidayDialog(page)
+  })
+
   test("shows on home after 2s and stays dismissed for the day", async ({
     page,
   }) => {
@@ -30,10 +35,11 @@ test.describe("cookie banner", () => {
       "Diese Website verwendet Cookies",
     )
     await expect(
-      banner.getByRole("button", { name: "Verstanden" }),
+      banner.getByRole("button", { name: "Einverstanden" }),
     ).toBeVisible()
+    await expect(banner.getByRole("button", { name: "Ablehnen" })).toBeVisible()
 
-    await banner.getByRole("button", { name: "Verstanden" }).click()
+    await banner.getByRole("button", { name: "Einverstanden" }).click()
     await expect(banner).toHaveCount(0)
 
     const stored = await page.evaluate(
@@ -92,8 +98,41 @@ test.describe("cookie banner", () => {
     await page.waitForTimeout(2100)
     await expect(banner).toBeVisible()
 
-    await banner.getByRole("button", { name: "Verstanden" }).click()
+    await banner.getByRole("button", { name: "Einverstanden" }).click()
     await expect(banner).toHaveCount(0)
+
+    await page.reload()
+    await page.waitForTimeout(2100)
+    await expect(page.getByTestId("cookie-banner")).toHaveCount(0)
+  })
+
+  test("Ablehnen keeps the banner closed for the session without a day-long flag", async ({
+    page,
+  }) => {
+    await clearDismissFlag(page)
+    await page.evaluate(() => sessionStorage.clear())
+    await page.reload()
+    const banner = page.getByTestId("cookie-banner")
+
+    await page.waitForTimeout(2100)
+    await expect(banner).toBeVisible()
+    const box = await banner.boundingBox()
+    expect(box?.height ?? 0).toBeLessThanOrEqual(170)
+
+    await banner.getByRole("button", { name: "Ablehnen" }).click()
+    await expect(banner).toHaveCount(0)
+
+    const stored = await page.evaluate(
+      ({ storageKey, cookieName }) => ({
+        session: sessionStorage.getItem("bistro-cookie-consent-session"),
+        day: localStorage.getItem(storageKey),
+        cookie: document.cookie.includes(cookieName),
+      }),
+      { storageKey: STORAGE_KEY, cookieName: COOKIE_NAME },
+    )
+    expect(stored.session).toBe("denied")
+    expect(stored.day).toBeNull()
+    expect(stored.cookie).toBe(false)
 
     await page.reload()
     await page.waitForTimeout(2100)

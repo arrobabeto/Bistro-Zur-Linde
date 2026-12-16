@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { skipHolidayDialog } from "./skip-holiday-dialog"
 
 /**
  * Below `lg` the primary nav collapses into a native <details> disclosure.
@@ -6,6 +7,10 @@ import { expect, test } from "@playwright/test"
  * navigation and horizontal page scroll from unbreakable display headings.
  */
 test.describe("mobile home", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipHolidayDialog(page)
+  })
+
   test("primary navigation is reachable through the disclosure", async ({
     page,
   }) => {

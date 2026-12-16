@@ -3,6 +3,7 @@ import Base from "~/layouts/Base.astro"
 import Seo from "~/components/seo/Seo.astro"
 import JsonLd from "~/components/seo/JsonLd.astro"
 import CookieBanner from "~/components/layout/CookieBanner.astro"
+import HolidayHoursDialog from "~/components/layout/HolidayHoursDialog.astro"
 import AnySection from "~/components/sections/AnySection.astro"
 import { getPage, listPageSlugs } from "~/lib/orbitype/pages"
 import { getTemplate } from "~/lib/orbitype/templates"
@@ -106,4 +107,5 @@ const restaurantJsonLd = page.slug === "home" ? buildRestaurantJsonLd() : null
     {sections.map((section) => <AnySection data={section} locale={locale} />)}
   </main>
   {page.slug === "home" && <CookieBanner />}
+  {page.slug === "home" && <HolidayHoursDialog />}
 </Base>
