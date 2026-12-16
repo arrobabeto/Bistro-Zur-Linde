@@ -64,7 +64,7 @@ export const HOLIDAY_HOURS_HEADING = "Festtage & Betriebsferien"
 export const HOLIDAY_HOURS = [
   "24.–26. Dezember 2026: Geschlossen",
   "31. Dezember 2026 (Silvester): Geöffnet",
-  "1.–10. Januar 2027: Geschlossen",
+  "1.–11. Januar 2027: Geschlossen",
 ]
 
 export const KITCHEN_HOURS = [
