@@ -22,7 +22,7 @@ test.describe("holiday hours dialog", () => {
 
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(
-      /Unsere Öffnungszeiten\s+über die Festtage/,
+      /Öffnungszeiten über die Feiertage/,
     )
     await expect(dialog.getByText("24.–26. Dezember 2026")).toBeVisible()
     await expect(dialog.getByText("Geöffnet")).toBeVisible()
